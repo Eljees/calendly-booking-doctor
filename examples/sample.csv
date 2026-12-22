@@ -1,0 +1,38 @@
+Event ID,Event Type,Start Time,End Time,Invitee Name,Invitee Email,Invitee Time Zone,Canceled,Status,Host,Created,Question 1,Answer 1,Question 2,Answer 2
+101,Discovery Call,2026-12-22 10:00,2026-12-22 10:30,Maya Chen,maya@acme.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+102,Product Demo,2026-12-22 10:15,2026-12-22 10:45,Omar Ali,omar@beta.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+103,Product Demo,2026-12-22 10:50,2026-12-22 11:20,Priya Nair,priya@gamma.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+104,Discovery Call,2026-12-23 11:00,2026-12-23 10:30,Jon Bell,jon@delta.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+105,Discovery Call,,2026-12-23 12:30,Lena Park,lena@epsilon.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+106,Discovery Call,next Friday,2026-12-23 14:30,Sam Ortiz,sam@zeta.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+107,Discovery Call,2026-12-24 10:00,2026-12-24 10:30,Iris Vidal,not-an-email,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+108,Discovery Call,2026-12-24 12:00,2026-12-24 12:30,Ken Ito,,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+109,Discovery Call,2026-12-25 10:00,2026-12-25 10:30,Test,test@mailinator.com,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,,When do you want to start?,
+110,Discovery Call,2026-12-26 18:00,2026-12-26 18:30,Ava Lind,ava@iota.example,Europe/Berlin,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+111,Product Demo,2026-12-28 09:00,2026-12-28 09:45,Kai Moss,kai@kappa.example,America/Los_Angeles,false,Confirmed,Ana Ruiz,2026-12-18 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+112,Product Demo,2026-12-28 11:00,2026-12-28 11:45,Uma Rao,uma@lambda.example,Mars/Olympus,false,Confirmed,Ana Ruiz,2026-12-18 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+113,Product Demo,2026-12-28 13:00,2026-12-28 13:45,Nia Cole,nia@mu.example,,false,Confirmed,Ana Ruiz,2026-12-18 09:00,What is your goal?,Grow pipeline,When do you want to start?,
+114,Product Demo,2026-12-29 10:00,2026-12-29 10:45,Leo Ford,leo@nu.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-29 11:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+115,Product Demo,2026-12-29 12:00,2026-12-29 12:45,Rita Hay,rita@xi.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-29 11:30,What is your goal?,Grow pipeline,When do you want to start?,Next month
+116,Product Demo,2026-12-30 10:00,2026-12-30 10:45,Owen Day,owen@omicron.example,Europe/London,false,Confirmed,Ana Ruiz,2026-08-01 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+117,Discovery Call,2026-12-30 12:00,2026-12-30 12:30,Pam Reed,pam@pi.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+118,Discovery Call,2026-12-30 14:00,2026-12-30 14:30,Pam Reed,pam@pi.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 10:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+119,Discovery Call,2026-12-24 15:00,2026-12-24 15:30,Nora Fox,nora@fox.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+120,Intro Call,2026-12-22 13:00,2026-12-22 13:15,Leo Loop,leo.loop@rho.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+121,Intro Call,2026-12-23 13:00,2026-12-23 13:15,Leo Loop,leo.loop@rho.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+122,Intro Call,2026-12-24 13:00,2026-12-24 13:15,Leo Loop,leo.loop@rho.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+123,Discovery Call,2026-12-28 15:00,2026-12-28 15:30,Rita Repeat,rita.repeat@sigma.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-18 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+124,Discovery Call,2026-12-29 15:00,2026-12-29 15:30,Rita Repeat,rita.repeat@sigma.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-18 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+125,Discovery Call,2026-12-31 10:00,2026-12-31 10:30,Uma Rao,uma@lambda.example,Europe/London,true,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+126,Discovery Call,2026-12-31 12:00,2026-12-31 12:30,Vic Hale,vic@tau.example,Europe/London,false,Canceled,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+127,Discovery Call,2026-12-18 10:00,2026-12-18 10:30,Wyn Ash,wyn@upsilon.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-11 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+128,Product Demo,2027-01-04 10:00,,Uma Rao,uma@lambda.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+129,Product Demo,2027-01-04 13:00,2027-01-04 18:00,Xiu Lan,xiu@phi.example,Europe/London,false,Confirmed,Tom Reed,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+130,Discovery Call,2027-01-05 10:00,2027-01-05 10:00,Yan Bo,yan@chi.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+131,,2027-01-05 12:00,2027-01-05 12:30,Zoe Kim,zoe@psi.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+101,Discovery Call,2027-01-06 10:00,2027-01-06 10:30,Al Poe,al@omega.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+133,Discovery Call,2027-01-06 12:00,2027-01-06 12:30,Bea Fox,bea@alpha.example,Europe/London,maybe,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+134,Discovery Call,2027-01-07 10:00,2027-01-07 10:30,Cy Young,cy@beta2.example,Europe/London,false,Pending-ish,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+136,Intro Call,2027-01-07 12:00,2027-01-07 12:15,Dee Ray,dee@gamma2.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+137,Intro Call,2027-01-08 10:00,2027-01-08 10:15,Eli May,eli@delta2.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+999,only,three

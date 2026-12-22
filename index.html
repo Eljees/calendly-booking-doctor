@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendly Booking Doctor - AamirTechs</title>
+<style>
+:root{--navy:#0b1f3a;--gold:#d4a72c;--bg:#f6f8fb;--ink:#1c2733;--muted:#5b6b7c;--line:#d9e1ea}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:28px 20px;border-bottom:4px solid var(--gold)}
+header .wrap{max-width:880px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:1.6rem}
+header p{margin:0;color:#c8d4e4}
+main{max-width:880px;margin:24px auto;padding:0 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(11,31,58,.08)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.card>label:first-child{margin-top:0}
+textarea{width:100%;min-height:180px;padding:10px;border:1px solid var(--line);border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem}
+input[type=text],input[type=number],select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:4px}
+.grid label{margin:0 0 6px}
+.checks{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}
+.checks label{margin:0;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:.95rem;cursor:pointer}
+button.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+button.gold{background:var(--gold);color:#0b1f3a;font-weight:600}
+pre{background:#0b1f3a;color:#eef3f9;border-radius:8px;padding:16px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;min-height:60px;font-size:.85rem}
+footer{max-width:880px;margin:0 auto 32px;padding:0 20px;color:var(--muted);font-size:.9rem}
+footer a{color:var(--navy)}
+.hint{color:var(--muted);font-size:.85rem;margin-top:6px;font-weight:400}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Calendly Booking Doctor</h1><p>Audit a Calendly invitee CSV export offline: double bookings, missing buffers, cancellations that never rebooked, reschedule loops, invitee timezone risk, blank intake answers, and bookings outside working hours.</p></div></header>
+<main><div class="card">
+<label for="file">Input CSV file</label>
+<input type="file" id="file" accept=".csv,text/csv">
+<label for="input">Or paste the Calendly invitee export CSV</label>
+<textarea id="input" spellcheck="false" placeholder="Paste a Calendly invitee export CSV here, or load the sample."></textarea>
+<label>Options</label>
+<div class="grid">
+<div><label for="opt-format">Output <span class="hint">(--format)</span></label><select id="opt-format"><option value="text">Text</option><option value="json">JSON</option><option value="csv">CSV</option></select></div>
+<div><label for="opt-as-of">As of <span class="hint">(--as-of)</span></label><input type="text" id="opt-as-of" placeholder="YYYY-MM-DD"></div>
+<div><label for="opt-buffer">Buffer minutes <span class="hint">(--buffer-minutes)</span></label><input type="text" id="opt-buffer" value="10"></div>
+<div><label for="opt-work-start">Work start <span class="hint">(--work-start)</span></label><input type="text" id="opt-work-start" value="09:00"></div>
+<div><label for="opt-work-end">Work end <span class="hint">(--work-end)</span></label><input type="text" id="opt-work-end" value="17:00"></div>
+<div><label for="opt-host-offset">Host UTC offset <span class="hint">(--host-utc-offset)</span></label><input type="text" id="opt-host-offset" value="0"></div>
+<div><label for="opt-min-lead">Min lead hours <span class="hint">(--min-lead-hours)</span></label><input type="text" id="opt-min-lead" value="1"></div>
+<div><label for="opt-max-lead">Max lead days <span class="hint">(--max-lead-days)</span></label><input type="text" id="opt-max-lead" value="90"></div>
+<div><label for="opt-fail-on">Fail on <span class="hint">(--fail-on)</span></label><select id="opt-fail-on"><option value="error">Error</option><option value="warning">Warning</option><option value="never">Never</option></select></div>
+<div><label for="opt-max">Max examples <span class="hint">(--max-examples)</span></label><input type="number" id="opt-max" step="1" value="5"></div>
+</div>
+<div class="checks">
+<label><input type="checkbox" id="opt-json"> JSON (--json)</label>
+<label><input type="checkbox" id="opt-check"> Check (--check)</label>
+<label><input type="checkbox" id="opt-strict"> Strict (--strict)</label>
+<label><input type="checkbox" id="opt-verbose"> Verbose (--verbose)</label>
+</div>
+<div class="row"><button class="gold" id="run" type="button">Run check</button><button class="alt" id="sample" type="button">Load sample</button><button class="alt" id="download" type="button">Download report</button></div>
+<p class="hint">The report matches the CLI output exactly. In the CLI, --json is a shortcut for --format json, while --check, --strict and --fail-on only set the exit code, so they never change the printed report. An empty option field means the CLI default, and an empty as-of date means now. The sample loads with --as-of 2026-12-21 so its numbers match the README.</p>
+<label for="out">Report</label>
+<pre id="out">Your report will appear here.</pre>
+</div></main>
+<footer>
+<p>Built by AamirTechs. <a href="https://aamirtechs.github.io/">All tools</a> | <a href="https://github.com/aamirtechs/calendly-booking-doctor">Source</a></p>
+<p>Privacy: this tool runs 100% in your browser, nothing is uploaded.</p>
+</footer>
+<script id="core">
+// Pure logic port of calendly_booking_doctor.py. No DOM access
+// in this block.
+var PY_WS_CLASS = "\\t\\n\\v\\f\\r \\x1c-\\x1f\\x85\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+var PY_STRIP_RE = new RegExp("^[" + PY_WS_CLASS + "]+|[" + PY_WS_CLASS + "]+$", "g");
+var PY_WS_RUN_RE = new RegExp("[" + PY_WS_CLASS + "]+", "g");
+function pyStrip(s) { return String(s).replace(PY_STRIP_RE, ""); }
+function cpLen(s) { return Array.from(String(s)).length; }
+function cpSlice(s, n) { return Array.from(String(s)).slice(0, n).join(""); }
+function cmpPyStr(a, b) {
+  var aa = Array.from(String(a)), bb = Array.from(String(b));
+  var n = Math.min(aa.length, bb.length);
+  for (var i = 0; i < n; i++) {
+    var ca = aa[i].codePointAt(0), cb = bb[i].codePointAt(0);
+    if (ca !== cb) return ca < cb ? -1 : 1;
+  }
+  return aa.length === bb.length ? 0 : (aa.length < bb.length ? -1 : 1);
+}
+function padRightCp(s, width) {
+  s = String(s);
+  var missing = width - cpLen(s);
+  return missing > 0 ? s + " ".repeat(missing) : s;
+}
+function padLeftCp(s, width) {
+  s = String(s);
+  var missing = width - cpLen(s);
+  return missing > 0 ? " ".repeat(missing) + s : s;
+}
+var NON_PRINTABLE_RE = /[\p{C}\p{Z}]/u;
+function hexPad(cp, w) { var h = cp.toString(16); while (h.length < w) h = "0" + h; return h; }
+function pyRepr(s) {
+  s = String(s);
+  var quote = "'";
+  if (s.indexOf("'") >= 0 && s.indexOf('"') < 0) quote = '"';
+  var out = quote;
+  for (const ch of s) {
+    var cp = ch.codePointAt(0);
+    if (ch === quote || ch === "\\") out += "\\" + ch;
+    else if (ch === "\n") out += "\\n";
+    else if (ch === "\r") out += "\\r";
+    else if (ch === "\t") out += "\\t";
+    else if (cp === 0x20 || !NON_PRINTABLE_RE.test(ch)) out += ch;
+    else if (cp < 0x100) out += "\\x" + hexPad(cp, 2);
+    else if (cp < 0x10000) out += "\\u" + hexPad(cp, 4);
+    else out += "\\U" + hexPad(cp, 8);
+  }
+  return out + quote;
+}
+function UsageError(message) { var e = new Error(message); e.isUsageError = true; return e; }
+// CSV parsing with CPython csv module semantics for a comma
+// delimiter, as when the CLI opens the file with newline=''.
+// A bare CR, a CRLF and an LF all end a record outside quotes,
+// and a field past the 131072 character limit is fatal.
+function parseNextRecord(text, pos) {
+  if (pos >= text.length) return null;
+  var row = [], field = "", fieldCp = 0;
+  var state = 0, touched = false;
+  function append(ch) {
+    field += ch;
+    var code = ch.charCodeAt(0);
+    if (code < 0xDC00 || code > 0xDFFF) fieldCp++;
+    if (fieldCp > 131072)
+      throw UsageError("cannot parse input as CSV: field larger than " +
+                       "field limit (131072)");
+  }
+  function endField() { row.push(field); field = ""; fieldCp = 0; }
+  function finish(nextPos) {
+    if (!touched && row.length === 0 && field === "")
+      return { cells: [], nextPos: nextPos };
+    endField();
+    return { cells: row, nextPos: nextPos };
+  }
+  for (var i = pos; i < text.length; i++) {
+    var ch = text[i];
+    if (state === 2) {
+      if (ch === '"') state = 3; else append(ch);
+      continue;
+    }
+    if (state === 3) {
+      if (ch === '"') { append('"'); state = 2; continue; }
+      state = 1;
+    }
+    if (ch === ",") { endField(); state = 0; touched = true; continue; }
+    if (ch === "\r" || ch === "\n") {
+      if (ch === "\r" && i + 1 < text.length && text[i + 1] === "\n")
+        return finish(i + 2);
+      return finish(i + 1);
+    }
+    if (state === 0 && ch === '"') { state = 2; touched = true; continue; }
+    append(ch); state = 1; touched = true;
+  }
+  return finish(text.length);
+}
+function pyJsonEscape(s) {
+  var out = '"';
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i), ch = s[i];
+    if (ch === '"') out += '\\"';
+    else if (ch === "\\") out += "\\\\";
+    else if (ch === "\n") out += "\\n";
+    else if (ch === "\r") out += "\\r";
+    else if (ch === "\t") out += "\\t";
+    else if (ch === "\b") out += "\\b";
+    else if (ch === "\f") out += "\\f";
+    else if (c < 0x20 || c > 0x7e) {
+      var hex = c.toString(16);
+      while (hex.length < 4) hex = "0" + hex;
+      out += "\\u" + hex;
+    } else out += ch;
+  }
+  return out + '"';
+}
+// Python floats keep their float spelling in JSON (80.0, not
+// 80), so float values travel in a small wrapper.
+function PyFloat(v) { return { __pyFloat: v }; }
+function pyFloatRepr(v) {
+  if (Number.isNaN(v)) return "nan";
+  if (v === Infinity) return "inf";
+  if (v === -Infinity) return "-inf";
+  if (v === 0) return Object.is(v, -0) ? "-0.0" : "0.0";
+  var sign = v < 0 ? "-" : "";
+  var expText = Math.abs(v).toExponential();
+  var ePos = expText.indexOf("e");
+  var mantissa = expText.slice(0, ePos);
+  var exp = parseInt(expText.slice(ePos + 1), 10);
+  var digits = mantissa.replace(".", "");
+  if (exp < -4 || exp >= 16) {
+    var mant = digits.charAt(0) +
+      (digits.length > 1 ? "." + digits.slice(1) : "");
+    var expDigits = String(Math.abs(exp));
+    if (expDigits.length < 2) expDigits = "0" + expDigits;
+    return sign + mant + "e" + (exp < 0 ? "-" : "+") + expDigits;
+  }
+  var intDigits = exp + 1;
+  if (intDigits <= 0)
+    return sign + "0." + "0".repeat(-intDigits) + digits;
+  if (digits.length <= intDigits)
+    return sign + digits + "0".repeat(intDigits - digits.length) + ".0";
+  return sign + digits.slice(0, intDigits) + "." + digits.slice(intDigits);
+}
+function pyJson(value, ind) {
+  var pad = " ".repeat(ind), pad2 = " ".repeat(ind + 2);
+  if (value === null || value === undefined) return "null";
+  if (value === true) return "true";
+  if (value === false) return "false";
+  if (typeof value === "object" && "__pyFloat" in value) {
+    var fv = value.__pyFloat;
+    if (Number.isNaN(fv)) return "NaN";
+    if (fv === Infinity) return "Infinity";
+    if (fv === -Infinity) return "-Infinity";
+    return pyFloatRepr(fv);
+  }
+  if (typeof value === "number" || typeof value === "bigint")
+    return String(value);
+  if (typeof value === "string") return pyJsonEscape(value);
+  if (Array.isArray(value)) {
+    if (!value.length) return "[]";
+    return "[\n" + value.map(function (item) {
+      return pad2 + pyJson(item, ind + 2);
+    }).join(",\n") + "\n" + pad + "]";
+  }
+  // Maps keep Python dict insertion order even for numeric keys.
+  var keys = value instanceof Map ? Array.from(value.keys())
+                                  : Object.keys(value);
+  if (!keys.length) return "{}";
+  return "{\n" + keys.map(function (k) {
+    var v = value instanceof Map ? value.get(k) : value[k];
+    return pad2 + pyJsonEscape(k) + ": " + pyJson(v, ind + 2);
+  }).join(",\n") + "\n" + pad + "}";
+}
+// Unicode decimal digit blocks: [first code point, value of first].
+var ND_BLOCKS = [[48, 0], [1632, 0], [1776, 0], [1984, 0], [2406, 0], [2534, 0], [2662, 0], [2790, 0], [2918, 0], [3046, 0], [3174, 0], [3302, 0], [3430, 0], [3558, 0], [3664, 0], [3792, 0], [3872, 0], [4160, 0], [4240, 0], [6112, 0], [6160, 0], [6470, 0], [6608, 0], [6784, 0], [6800, 0], [6992, 0], [7088, 0], [7232, 0], [7248, 0], [42528, 0], [43216, 0], [43264, 0], [43472, 0], [43504, 0], [43600, 0], [44016, 0], [65296, 0], [66720, 0], [68912, 0], [69734, 0], [69872, 0], [69942, 0], [70096, 0], [70384, 0], [70736, 0], [70864, 0], [71248, 0], [71360, 0], [71472, 0], [71904, 0], [72016, 0], [72784, 0], [73040, 0], [73120, 0], [73552, 0], [92768, 0], [92864, 0], [93008, 0], [120782, 0], [120792, 0], [120802, 0], [120812, 0], [120822, 0], [123200, 0], [123632, 0], [124144, 0], [125264, 0], [130032, 0]];
+function digitValue(ch) {
+  var cp = ch.codePointAt(0);
+  for (var i = 0; i < ND_BLOCKS.length; i++) {
+    if (cp >= ND_BLOCKS[i][0] && cp < ND_BLOCKS[i][0] + 10) return cp - ND_BLOCKS[i][0];
+  }
+  return null;
+}
+function foldDigits(s) {
+  var out = "";
+  for (const ch of s) {
+    var v = digitValue(ch);
+    out += v !== null ? String(v) : ch;
+  }
+  return out;
+}
+// Python format(value, ".Nf"): round half even on the exact
+// binary double, unlike Number.prototype.toFixed.
+function formatFixedPy(value, decimals) {
+  var sign = "";
+  var v = value;
+  if (v < 0 || Object.is(v, -0)) { sign = "-"; v = -v; }
+  var scale = 10n ** BigInt(decimals);
+  var scaled;
+  if (v === 0) {
+    scaled = 0n;
+  } else {
+    var buf = new DataView(new ArrayBuffer(8));
+    buf.setFloat64(0, v);
+    var bits = buf.getBigUint64(0);
+    var expBits = Number((bits >> 52n) & 0x7ffn);
+    var frac = bits & ((1n << 52n) - 1n);
+    var mant, exp;
+    if (expBits === 0) { mant = frac; exp = -1074; }
+    else { mant = frac + (1n << 52n); exp = expBits - 1075; }
+    var num = mant * scale, den = 1n;
+    if (exp >= 0) num = num << BigInt(exp);
+    else den = den << BigInt(-exp);
+    var q = num / den, r = num % den;
+    if (r * 2n > den || (r * 2n === den && q % 2n === 1n)) q += 1n;
+    scaled = q;
+  }
+  var digits = scaled.toString();
+  if (decimals === 0) return sign + digits;
+  while (digits.length <= decimals) digits = "0" + digits;
+  return sign + digits.slice(0, digits.length - decimals) + "." +
+    digits.slice(digits.length - decimals);
+}
+// Python "%g": six significant digits, trailing zeros dropped,
+// exponent form outside the -4 to 6 exponent window.
+function pyG(value) {
+  if (Number.isNaN(value)) return "nan";
+  if (value === Infinity) return "inf";
+  if (value === -Infinity) return "-inf";
+  if (value === 0) return Object.is(value, -0) ? "-0" : "0";
+  var sign = value < 0 ? "-" : "";
+  var expText = Math.abs(value).toExponential(5);
+  var ePos = expText.indexOf("e");
+  var digits = expText.slice(0, ePos).replace(".", "")
+    .replace(/0+$/, "");
+  if (!digits) digits = "0";
+  var exp = parseInt(expText.slice(ePos + 1), 10);
+  if (exp < -4 || exp >= 6) {
+    var mant = digits.charAt(0) +
+      (digits.length > 1 ? "." + digits.slice(1) : "");
+    var expDigits = String(Math.abs(exp));
+    if (expDigits.length < 2) expDigits = "0" + expDigits;
+    return sign + mant + "e" + (exp < 0 ? "-" : "+") + expDigits;
+  }
+  var intDigits = exp + 1;
+  if (intDigits <= 0)
+    return sign + "0." + "0".repeat(-intDigits) + digits;
+  if (digits.length <= intDigits)
+    return sign + digits + "0".repeat(intDigits - digits.length);
+  return sign + digits.slice(0, intDigits) + "." +
+    digits.slice(intDigits);
+}
+// Python float(): surrounding whitespace from a narrower set
+// than str.strip(), Unicode digits, underscores between
+// digits, inf, infinity and nan.
+var FLOAT_WS_CLASS = "\\t\\n\\v\\f\\r \\x85\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+function pyFloat(text) {
+  var t = String(text).replace(
+    new RegExp("^[" + FLOAT_WS_CLASS + "]+|[" + FLOAT_WS_CLASS + "]+$", "g"),
+    "");
+  var folded = foldDigits(t);
+  var m = /^([+-]?)(inf|infinity|nan)$/i.exec(folded);
+  if (m) {
+    if (m[2].toLowerCase() === "nan") return NaN;
+    return m[1] === "-" ? -Infinity : Infinity;
+  }
+  var DIG = "\\d(?:_?\\d)*";
+  var re = new RegExp("^[+-]?(?:(?:" + DIG + ")(?:\\.(?:(?:" + DIG +
+                      "))?)?|\\.(?:" + DIG + "))(?:[eE][+-]?(?:" +
+                      DIG + "))?$");
+  if (!re.test(folded)) return null;
+  return parseFloat(folded.replace(/_/g, ""));
+}
+
+
+var VERSION = "1.0.0";
+var FIELD_ALIASES = [
+  ["event_id", ["event id", "invitee id", "booking id", "id",
+                "event uuid", "invitee uuid", "uuid"]],
+  ["event_type", ["event type", "event type name", "event name",
+                  "meeting type", "event", "type"]],
+  ["start", ["start time", "start", "event start", "start date",
+             "meeting start", "scheduled start",
+             "event start time", "start time utc"]],
+  ["end", ["end time", "end", "event end", "end date",
+           "meeting end", "scheduled end", "event end time",
+           "end time utc"]],
+  ["invitee_name", ["invitee name", "name", "invitee",
+                    "guest name", "attendee name",
+                    "invitee full name"]],
+  ["invitee_email", ["invitee email", "email", "guest email",
+                     "attendee email", "invitee email address",
+                     "email address"]],
+  ["timezone", ["invitee time zone", "invitee timezone",
+                "time zone", "timezone", "tz", "invitee tz",
+                "guest time zone", "guest timezone"]],
+  ["canceled", ["canceled", "cancelled", "is canceled",
+                "is cancelled", "canceled flag",
+                "cancelled flag"]],
+  ["status", ["status", "event status", "invitee status",
+              "booking status"]],
+  ["host", ["host", "host name", "organizer", "organizer name",
+            "user", "team member", "assigned to", "host email",
+            "organizer email", "calendly user"]],
+  ["created", ["created", "created at", "booking created",
+               "date booked", "booked at", "booking time",
+               "created date", "invitee created",
+               "invitee created at", "booked on"]],
+  ["location", ["location", "meeting location", "where"]],
+  ["questions_answers", ["questions and answers",
+                         "questions answers", "intake answers",
+                         "answers", "question answers"]]
+];
+var DATE_FIELDS = ["start", "end", "created"];
+var FIELD_LABELS = { start: "start time", end: "end time",
+                     created: "created time" };
+var TRUE_WORDS = ["true", "yes", "y", "1", "canceled", "cancelled"];
+var FALSE_WORDS = ["false", "no", "n", "0", "active", "confirmed",
+                   "scheduled", ""];
+var STATUS_ALIASES = {
+  "active": "active", "confirmed": "active",
+  "scheduled": "active", "booked": "active",
+  "upcoming": "active", "canceled": "canceled",
+  "cancelled": "canceled", "completed": "completed",
+  "complete": "completed", "done": "completed",
+  "no show": "no-show", "no-show": "no-show",
+  "noshow": "no-show", "rescheduled": "rescheduled"
+};
+var DISPOSABLE_DOMAINS = [
+  "mailinator.com", "tempmail.com", "temp-mail.org",
+  "guerrillamail.com", "10minutemail.com", "yopmail.com",
+  "throwawaymail.com", "getnada.com", "maildrop.cc",
+  "sharklasers.com", "trashmail.com", "fakeinbox.com",
+  "dispostable.com", "mintemail.com", "emailondeck.com",
+  "burnermail.io", "mohmal.com", "tempinbox.com"
+];
+var PLACEHOLDER_NAMES = ["test", "testing", "asdf", "qwerty",
+                         "xxx", "n/a", "na", "none", "unknown",
+                         "guest", "invitee"];
+var TIMEZONE_OFFSETS = [
+  ["utc", 0], ["gmt", 0], ["europe/london", 0],
+  ["europe/dublin", 0], ["europe/lisbon", 0],
+  ["africa/casablanca", 1], ["europe/paris", 1],
+  ["europe/berlin", 1], ["europe/madrid", 1],
+  ["europe/rome", 1], ["europe/amsterdam", 1],
+  ["europe/brussels", 1], ["europe/stockholm", 1],
+  ["europe/warsaw", 1], ["africa/lagos", 1],
+  ["europe/athens", 2], ["europe/bucharest", 2],
+  ["europe/helsinki", 2], ["africa/cairo", 2],
+  ["africa/johannesburg", 2], ["asia/jerusalem", 2],
+  ["europe/moscow", 3], ["europe/istanbul", 3],
+  ["asia/riyadh", 3], ["africa/nairobi", 3],
+  ["asia/dubai", 4], ["asia/baku", 4],
+  ["asia/karachi", 5], ["asia/tashkent", 5],
+  ["asia/kolkata", 5.5], ["asia/calcutta", 5.5],
+  ["asia/colombo", 5.5], ["asia/kathmandu", 5.75],
+  ["asia/dhaka", 6], ["asia/almaty", 6],
+  ["asia/bangkok", 7], ["asia/jakarta", 7],
+  ["asia/ho chi minh", 7], ["asia/singapore", 8],
+  ["asia/shanghai", 8], ["asia/hong kong", 8],
+  ["asia/taipei", 8], ["asia/manila", 8],
+  ["australia/perth", 8], ["asia/tokyo", 9],
+  ["asia/seoul", 9], ["australia/adelaide", 9.5],
+  ["australia/sydney", 10], ["australia/melbourne", 10],
+  ["australia/brisbane", 10], ["pacific/auckland", 12],
+  ["atlantic/azores", -1], ["america/sao paulo", -3],
+  ["america/argentina/buenos aires", -3],
+  ["america/santiago", -4], ["america/halifax", -4],
+  ["america/caracas", -4], ["america/new york", -5],
+  ["america/toronto", -5], ["america/bogota", -5],
+  ["america/lima", -5], ["america/chicago", -6],
+  ["america/mexico city", -6], ["america/denver", -7],
+  ["america/phoenix", -7], ["america/los angeles", -8],
+  ["america/vancouver", -8], ["america/tijuana", -8],
+  ["america/anchorage", -9], ["pacific/honolulu", -10],
+  ["est", -5], ["edt", -4], ["cst", -6], ["cdt", -5],
+  ["mst", -7], ["mdt", -6], ["pst", -8], ["pdt", -7],
+  ["akst", -9], ["hst", -10], ["cet", 1], ["cest", 2],
+  ["eet", 2], ["ist", 5.5], ["pht", 8], ["sgt", 8],
+  ["jst", 9], ["kst", 9], ["aest", 10], ["nzst", 12],
+  ["bst", 1], ["ist (india)", 5.5],
+  ["eastern time", -5], ["central time", -6],
+  ["mountain time", -7], ["pacific time", -8],
+  ["eastern", -5], ["central", -6], ["mountain", -7],
+  ["pacific", -8]
+];
+var EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+(?:\n)?$/;
+
+// Datetimes are {y, mo, d, h, mi, s, days, micro}: micro is a
+// BigInt count of microseconds since the civil epoch day, so
+// comparisons and differences match Python datetimes exactly.
+function daysFromCivil(y, m, d) {
+  var yy = m <= 2 ? y - 1 : y;
+  var era = Math.floor(yy / 400);
+  var yoe = yy - era * 400;
+  var mp = m > 2 ? m - 3 : m + 9;
+  var doy = Math.floor((153 * mp + 2) / 5) + d - 1;
+  var doe = yoe * 365 + Math.floor(yoe / 4) -
+    Math.floor(yoe / 100) + doy;
+  return era * 146097 + doe - 719468;
+}
+function civilFromDays(z) {
+  z += 719468;
+  var era = Math.floor(z / 146097);
+  var doe = z - era * 146097;
+  var yoe = Math.floor((doe - Math.floor(doe / 1460) +
+    Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+  var y = yoe + era * 400;
+  var doy = doe - (365 * yoe + Math.floor(yoe / 4) -
+    Math.floor(yoe / 100));
+  var mp = Math.floor((5 * doy + 2) / 153);
+  var d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+  var mo = mp < 10 ? mp + 3 : mp - 9;
+  return { y: mo <= 2 ? y + 1 : y, mo: mo, d: d };
+}
+function dtFromMicro(micro) {
+  var dayMicro = 86400000000n;
+  var days = micro / dayMicro;
+  var rem = micro % dayMicro;
+  if (rem < 0n) { days -= 1n; rem += dayMicro; }
+  var c = civilFromDays(Number(days));
+  var secs = Number(rem / 1000000n);
+  return { y: c.y, mo: c.mo, d: c.d,
+           h: Math.floor(secs / 3600),
+           mi: Math.floor((secs % 3600) / 60),
+           s: secs % 60, days: Number(days), micro: micro };
+}
+function makeDateTime(y, mo, d, h, mi, s) {
+  h = h || 0; mi = mi || 0; s = s || 0;
+  if (y < 1 || y > 9999 || mo < 1 || mo > 12 || d < 1) return null;
+  var leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  var dim = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31,
+             30, 31];
+  if (d > dim[mo - 1]) return null;
+  if (h > 23 || mi > 59 || s > 59) return null;
+  var days = daysFromCivil(y, mo, d);
+  var micro = (BigInt(days) * 86400n + BigInt(h * 3600 + mi * 60 + s)) *
+    1000000n;
+  return { y: y, mo: mo, d: d, h: h, mi: mi, s: s, days: days,
+           micro: micro };
+}
+function addHours(dt, hours) {
+  // Python timedelta(hours=x) rounds to the nearest microsecond.
+  var delta = BigInt(Math.round(hours * 3600000000));
+  return dtFromMicro(dt.micro + delta);
+}
+function addMinutes(dt, minutes) {
+  return dtFromMicro(dt.micro + BigInt(minutes) * 60000000n);
+}
+function diffSeconds(later, earlier) {
+  return Number(later.micro - earlier.micro) / 1000000;
+}
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+function fmtDateTime(dt) {
+  // Python strftime %Y does not zero-pad years below 1000.
+  return String(dt.y) + "-" + pad2(dt.mo) + "-" + pad2(dt.d) +
+    " " + pad2(dt.h) + ":" + pad2(dt.mi);
+}
+function fmtTime(dt) { return pad2(dt.h) + ":" + pad2(dt.mi); }
+function weekdayOf(dt) {
+  // Monday is 0; epoch day 0 was a Thursday.
+  return (((dt.days + 3) % 7) + 7) % 7;
+}
+var WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday",
+                "Friday", "Saturday", "Sunday"];
+var MONTH_ABBR = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+                   jul: 7, aug: 8, sep: 9, oct: 10, nov: 11,
+                   dec: 12 };
+var MONTH_FULL = { january: 1, february: 2, march: 3, april: 4,
+                   may: 5, june: 6, july: 7, august: 8,
+                   september: 9, october: 10, november: 11,
+                   december: 12 };
+function parseTimestamp(text) {
+  if (text === null || text === undefined) return null;
+  text = pyStrip(String(text));
+  if (!text) return null;
+  var cleaned = pyStrip(text.split("T").join(" "));
+  var offset = null;
+  var wsRun = "[" + PY_WS_CLASS + "]*";
+  if (new RegExp("(Z|UTC|GMT)$", "i").test(cleaned)) {
+    offset = 0.0;
+    cleaned = pyStrip(cleaned.replace(
+      new RegExp(wsRun + "(Z|UTC|GMT)$", "i"), ""));
+  } else {
+    var tail = new RegExp(
+      "([+-])(\\p{Nd}{1,2})(?::?(\\p{Nd}{2}))?" + wsRun + "$",
+      "u").exec(cleaned);
+    if (tail && /\p{Nd}:\p{Nd}\p{Nd}/u.test(cleaned)) {
+      var sign = tail[1] === "+" ? 1 : -1;
+      offset = sign * (parseInt(foldDigits(tail[2]), 10) +
+        parseInt(foldDigits(tail[3] || "0"), 10) / 60.0);
+      cleaned = pyStrip(cleaned.slice(0, tail.index));
+    }
+  }
+  cleaned = cleaned.replace(/\.\p{Nd}+$/u, "");
+  cleaned = cleaned.split(",").join("");
+  cleaned = cleaned.replace(PY_WS_RUN_RE, " ");
+  // CPython strptime patterns: %Y is four digits, %m, %H, %I,
+  // %M and %S take one or two digits in their ranges, %d also
+  // accepts a space-padded day, %p is AM or PM in any case, and
+  // a space in the format matches any run of whitespace.
+  var YR = "(\\d{4})";
+  var MO = "(1[0-2]|0[1-9]|[1-9])";
+  var DY = "(3[01]|[12]\\d|0[1-9]|[1-9]| [1-9])";
+  var HR = "(2[0-3]|[0-1]\\d|\\d)";
+  var HR12 = "(1[0-2]|0[1-9]|[1-9])";
+  var MS = "([0-5]\\d|\\d)";
+  var SEC = "(6[0-1]|[0-5]\\d|\\d)";
+  var ABBR = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)";
+  var FULL = "(january|february|march|april|may|june|july|" +
+             "august|september|october|november|december)";
+  var AMP = "(am|pm)";
+  var WS = "[" + PY_WS_CLASS + "]+";
+  var num = function (s) { return parseInt(s, 10); };
+  var hour12 = function (h, p) {
+    h = h % 12;
+    return p.toLowerCase() === "pm" ? h + 12 : h;
+  };
+  var formats = [
+    [YR + "-" + MO + "-" + DY + WS + HR + ":" + MS + ":" + SEC,
+     function (m) { return makeDateTime(num(m[1]), num(m[2]),
+       num(m[3]), num(m[4]), num(m[5]), num(m[6])); }],
+    [YR + "-" + MO + "-" + DY + WS + HR + ":" + MS,
+     function (m) { return makeDateTime(num(m[1]), num(m[2]),
+       num(m[3]), num(m[4]), num(m[5])); }],
+    [YR + "-" + MO + "-" + DY,
+     function (m) { return makeDateTime(num(m[1]), num(m[2]),
+       num(m[3])); }],
+    [YR + "/" + MO + "/" + DY + WS + HR + ":" + MS + ":" + SEC,
+     function (m) { return makeDateTime(num(m[1]), num(m[2]),
+       num(m[3]), num(m[4]), num(m[5]), num(m[6])); }],
+    [YR + "/" + MO + "/" + DY + WS + HR + ":" + MS,
+     function (m) { return makeDateTime(num(m[1]), num(m[2]),
+       num(m[3]), num(m[4]), num(m[5])); }],
+    [YR + "/" + MO + "/" + DY,
+     function (m) { return makeDateTime(num(m[1]), num(m[2]),
+       num(m[3])); }],
+    [MO + "/" + DY + "/" + YR + WS + HR12 + ":" + MS + WS + AMP,
+     function (m) { return makeDateTime(num(m[3]), num(m[1]),
+       num(m[2]), hour12(num(m[4]), m[6]), num(m[5])); }],
+    [MO + "/" + DY + "/" + YR + WS + HR + ":" + MS + ":" + SEC,
+     function (m) { return makeDateTime(num(m[3]), num(m[1]),
+       num(m[2]), num(m[4]), num(m[5]), num(m[6])); }],
+    [MO + "/" + DY + "/" + YR + WS + HR + ":" + MS,
+     function (m) { return makeDateTime(num(m[3]), num(m[1]),
+       num(m[2]), num(m[4]), num(m[5])); }],
+    [MO + "/" + DY + "/" + YR,
+     function (m) { return makeDateTime(num(m[3]), num(m[1]),
+       num(m[2])); }],
+    [DY + "/" + MO + "/" + YR + WS + HR + ":" + MS,
+     function (m) { return makeDateTime(num(m[3]), num(m[2]),
+       num(m[1]), num(m[4]), num(m[5])); }],
+    [DY + "/" + MO + "/" + YR,
+     function (m) { return makeDateTime(num(m[3]), num(m[2]),
+       num(m[1])); }],
+    [DY + WS + ABBR + WS + YR + WS + HR + ":" + MS,
+     function (m) { return makeDateTime(num(m[3]),
+       MONTH_ABBR[m[2].toLowerCase()], num(m[1]), num(m[4]),
+       num(m[5])); }],
+    [DY + WS + ABBR + WS + YR,
+     function (m) { return makeDateTime(num(m[3]),
+       MONTH_ABBR[m[2].toLowerCase()], num(m[1])); }],
+    [DY + WS + FULL + WS + YR,
+     function (m) { return makeDateTime(num(m[3]),
+       MONTH_FULL[m[2].toLowerCase()], num(m[1])); }],
+    [ABBR + WS + DY + WS + YR + WS + HR12 + ":" + MS + WS + AMP,
+     function (m) { return makeDateTime(num(m[3]),
+       MONTH_ABBR[m[1].toLowerCase()], num(m[2]),
+       hour12(num(m[4]), m[6]), num(m[5])); }],
+    [ABBR + WS + DY + WS + YR,
+     function (m) { return makeDateTime(num(m[3]),
+       MONTH_ABBR[m[1].toLowerCase()], num(m[2])); }],
+    [FULL + WS + DY + WS + YR,
+     function (m) { return makeDateTime(num(m[3]),
+       MONTH_FULL[m[1].toLowerCase()], num(m[2])); }],
+    [DY + "-" + ABBR + "-" + YR,
+     function (m) { return makeDateTime(num(m[3]),
+       MONTH_ABBR[m[2].toLowerCase()], num(m[1])); }],
+    [DY + "-" + FULL + "-" + YR,
+     function (m) { return makeDateTime(num(m[3]),
+       MONTH_FULL[m[2].toLowerCase()], num(m[1])); }],
+    [YR + "-" + MO + "-" + DY + WS + HR12 + ":" + MS + WS + AMP,
+     function (m) { return makeDateTime(num(m[1]), num(m[2]),
+       num(m[3]), hour12(num(m[4]), m[6]), num(m[5])); }]
+  ];
+  for (var i = 0; i < formats.length; i++) {
+    var m = new RegExp("^" + formats[i][0] + "$", "i").exec(cleaned);
+    if (m) {
+      var parsed = formats[i][1](m);
+      if (parsed !== null) {
+        return offset !== null ? addHours(parsed, -offset) : parsed;
+      }
+    }
+  }
+  return null;
+}
+function parseCanceled(text) {
+  if (text === null || text === undefined) return null;
+  var key = pyStrip(String(text)).toLowerCase();
+  if (TRUE_WORDS.indexOf(key) >= 0) return true;
+  if (FALSE_WORDS.indexOf(key) >= 0) return false;
+  return null;
+}
+function normalizeStatus(text) {
+  if (text === null || text === undefined) return "";
+  var key = pyStrip(String(text)).toLowerCase()
+    .replace(PY_WS_RUN_RE, " ");
+  return Object.prototype.hasOwnProperty.call(STATUS_ALIASES, key)
+    ? STATUS_ALIASES[key] : "";
+}
+function parseTimezoneOffset(text) {
+  if (text === null || text === undefined) return null;
+  var raw = pyStrip(String(text));
+  if (!raw) return null;
+  var ws = "[" + PY_WS_CLASS + "]*";
+  var match = new RegExp(
+    "(?:utc|gmt)" + ws + "([+-])" + ws +
+    "(\\p{Nd}{1,2})(?::(\\p{Nd}{2}))?", "iu").exec(raw);
+  if (!match) {
+    match = /^([+-])(\p{Nd}{1,2})(?::(\p{Nd}{2}))?$/u.exec(raw);
+  }
+  if (match) {
+    var sign = match[1] === "+" ? 1 : -1;
+    return sign * (parseInt(foldDigits(match[2]), 10) +
+      parseInt(foldDigits(match[3] || "0"), 10) / 60.0);
+  }
+  var key = pyStrip(raw.toLowerCase().split("_").join(" ")
+    .replace(PY_WS_RUN_RE, " "));
+  var table = new Map(TIMEZONE_OFFSETS);
+  if (table.has(key)) return table.get(key);
+  var parts = key.split(/[()]/);
+  for (var i = 0; i < parts.length; i++) {
+    var part = pyStrip(parts[i]);
+    if (table.has(part)) return table.get(part);
+  }
+  if (key.indexOf("/") >= 0) {
+    var city = pyStrip(key.slice(key.lastIndexOf("/") + 1));
+    for (var j = 0; j < TIMEZONE_OFFSETS.length; j++) {
+      if (TIMEZONE_OFFSETS[j][0].endsWith("/" + city))
+        return TIMEZONE_OFFSETS[j][1];
+    }
+  }
+  return null;
+}
+function validEmail(text) {
+  return EMAIL_RE.test(pyStrip(String(text || "")));
+}
+function emailDomain(text) {
+  var t = pyStrip(String(text || "")).toLowerCase();
+  return t.indexOf("@") >= 0 ? t.slice(t.lastIndexOf("@") + 1) : "";
+}
+function normalizeHeader(name) {
+  var text = pyStrip(String(name || "")).replace(/^\ufeff+/, "")
+    .toLowerCase();
+  text = text.replace(/[_\-()\[\]:]+/g, " ");
+  text = text.replace(PY_WS_RUN_RE, " ");
+  return pyStrip(text);
+}
+function normalizeName(text) {
+  return pyStrip(String(text || "")).toLowerCase()
+    .replace(PY_WS_RUN_RE, " ");
+}
+function formatOffset(hours) {
+  if (Number.isNaN(hours))
+    throw new Error("cannot convert float NaN to integer");
+  if (!Number.isFinite(hours))
+    throw new Error("cannot convert float infinity to integer");
+  var sign = hours >= 0 ? "+" : "-";
+  var whole = Math.floor(Math.abs(hours));
+  var minutes = parseInt(
+    formatFixedPy((Math.abs(hours) - whole) * 60, 0), 10);
+  if (minutes === 60) { whole += 1; minutes = 0; }
+  return "UTC" + sign + pad2(whole) + ":" + pad2(minutes);
+}
+function isAnswerHeader(normalized) {
+  return /^(answer|response)\b/.test(normalized) ||
+    normalized === "answers";
+}
+function isQuestionHeader(normalized) {
+  return /^(question|intake question)\b/.test(normalized);
+}
+function bookingLabel(b) {
+  return b.booking_id || "row " + b.row;
+}
+function bookingInvitee(b) {
+  return b.invitee_email || b.invitee_name;
+}
+function isCanceled(b) {
+  if (b.canceled !== null) return !!b.canceled;
+  return b.status === "canceled";
+}
+function isActive(b) { return !isCanceled(b); }
+function bookingStart(b) {
+  return Object.prototype.hasOwnProperty.call(b.dates, "start")
+    ? b.dates.start : null;
+}
+function bookingEnd(b) {
+  return Object.prototype.hasOwnProperty.call(b.dates, "end")
+    ? b.dates.end : null;
+}
+function effectiveEnd(b) {
+  var end = bookingEnd(b);
+  if (end !== null) return end;
+  var start = bookingStart(b);
+  return start !== null ? addMinutes(start, 30) : null;
+}
+function parseCsvText(inputText) {
+  // The CLI opens files as utf-8-sig, dropping one leading BOM.
+  var text = inputText.charCodeAt(0) === 0xFEFF
+    ? inputText.slice(1) : inputText;
+  var records = [];
+  var pos = 0;
+  var parsed;
+  while ((parsed = parseNextRecord(text, pos)) !== null) {
+    records.push(parsed.cells);
+    pos = parsed.nextPos;
+  }
+  var rows = records.filter(function (row) {
+    return row.length && row.some(function (c) {
+      return pyStrip(c) !== "";
+    });
+  });
+  if (!rows.length)
+    throw UsageError("file is empty: no header row");
+  var header = rows[0];
+  var aliasToField = new Map();
+  FIELD_ALIASES.forEach(function (pair) {
+    pair[1].forEach(function (alias) {
+      if (!aliasToField.has(alias)) aliasToField.set(alias, pair[0]);
+    });
+  });
+  var columns = new Map();
+  var answerColumns = [];
+  var questionColumns = [];
+  header.forEach(function (name, index) {
+    var normalized = normalizeHeader(name);
+    var fieldName = aliasToField.get(normalized);
+    if (fieldName && !columns.has(fieldName))
+      columns.set(fieldName, index);
+    else if (isAnswerHeader(normalized))
+      answerColumns.push(index);
+    else if (isQuestionHeader(normalized))
+      questionColumns.push(index);
+  });
+  if (!answerColumns.length && !columns.has("questions_answers"))
+    answerColumns = questionColumns;
+  if (!columns.has("start") && !columns.has("invitee_email") &&
+      !columns.has("event_type")) {
+    throw UsageError(
+      "no Start Time, Invitee Email, or Event Type " +
+      "column found, so this is not a Calendly " +
+      "invitee export");
+  }
+  var present = new Set(columns.keys());
+  if (answerColumns.length) present.add("answers");
+  var bookings = [];
+  var findings = [];
+  for (var offset = 0; offset < rows.length - 1; offset++) {
+    var row = rows[offset + 1];
+    var rowNumber = offset + 2;
+    if (row.length !== header.length) {
+      findings.push({
+        code: "malformed-row", severity: "error",
+        booking_id: "", invitee: "",
+        message: "row " + rowNumber + " has " + row.length +
+          " cells but the header has " + header.length +
+          "; the row was skipped",
+        row: rowNumber
+      });
+      continue;
+    }
+    var cell = function (fieldName) {
+      var index = columns.get(fieldName);
+      return index !== undefined ? pyStrip(row[index]) : "";
+    };
+    var booking = {
+      row: rowNumber,
+      booking_id: cell("event_id"),
+      event_type: cell("event_type"),
+      invitee_name: cell("invitee_name"),
+      invitee_email: cell("invitee_email"),
+      timezone_raw: cell("timezone"),
+      canceled_raw: cell("canceled"),
+      canceled: null,
+      status_raw: cell("status"),
+      status: "",
+      host: cell("host"),
+      location: cell("location"),
+      answers: [],
+      dates: {},
+      date_raw: {}
+    };
+    booking.canceled = present.has("canceled")
+      ? parseCanceled(booking.canceled_raw) : null;
+    booking.status = normalizeStatus(booking.status_raw);
+    var combined = cell("questions_answers");
+    if (combined) booking.answers.push(combined);
+    else if (present.has("questions_answers"))
+      booking.answers.push("");
+    answerColumns.forEach(function (index) {
+      booking.answers.push(pyStrip(row[index]));
+    });
+    DATE_FIELDS.forEach(function (name) {
+      var raw = cell(name);
+      booking.date_raw[name] = raw;
+      if (raw) {
+        var when = parseTimestamp(raw);
+        if (when !== null) booking.dates[name] = when;
+      }
+    });
+    bookings.push(booking);
+  }
+  return { bookings: bookings, findings: findings,
+           present: present };
+}
+function compareFindings(a, b) {
+  var rankA = a.severity !== "error" ? 1 : 0;
+  var rankB = b.severity !== "error" ? 1 : 0;
+  if (rankA !== rankB) return rankA - rankB;
+  var byCode = cmpPyStr(a.code, b.code);
+  if (byCode !== 0) return byCode;
+  return a.row - b.row;
+}
+function audit(bookings, present, asOf, opts) {
+  var findings = [];
+  function add(code, severity, booking, message) {
+    findings.push({ code: code, severity: severity,
+                    booking_id: booking.booking_id,
+                    invitee: bookingInvitee(booking),
+                    message: message, row: booking.row });
+  }
+  var seenIds = new Map();
+  bookings.forEach(function (booking) {
+    auditOne(booking, present, asOf, opts, add);
+    if (present.has("event_id")) {
+      if (!booking.booking_id) {
+        add("empty-booking-id", "error", booking,
+            "row " + booking.row + " has no booking id");
+      } else if (seenIds.has(booking.booking_id)) {
+        add("duplicate-booking-id", "error", booking,
+            "booking id " + booking.booking_id +
+            " also appears on row " +
+            seenIds.get(booking.booking_id));
+      } else {
+        seenIds.set(booking.booking_id, booking.row);
+      }
+    }
+  });
+  auditOverlaps(bookings, present, opts, add);
+  auditDuplicates(bookings, add);
+  auditCancellations(bookings, asOf, add);
+  auditCancellationRates(bookings, add);
+  findings.sort(compareFindings);
+  return findings;
+}
+function auditOne(booking, present, asOf, opts, add) {
+  var start = bookingStart(booking);
+  var end = bookingEnd(booking);
+  var created = Object.prototype.hasOwnProperty.call(
+    booking.dates, "created") ? booking.dates.created : null;
+  var active = isActive(booking);
+  if (present.has("event_type") && !booking.event_type)
+    add("missing-event-type", "warning", booking,
+        "booking has no event type");
+  if (present.has("invitee_name")) {
+    if (!booking.invitee_name) {
+      add("missing-invitee-name", "warning", booking,
+          "invitee has no name; the host walks in blind");
+    } else if (PLACEHOLDER_NAMES.indexOf(
+        normalizeName(booking.invitee_name)) >= 0) {
+      add("placeholder-invitee-name", "warning", booking,
+          "invitee name " + pyRepr(booking.invitee_name) +
+          " looks like a placeholder or a test booking");
+    }
+  }
+  if (present.has("invitee_email")) {
+    if (!booking.invitee_email) {
+      add("missing-invitee-email", "error", booking,
+          "invitee has no email, so no confirmation " +
+          "or reminder can reach them");
+    } else if (!validEmail(booking.invitee_email)) {
+      add("invalid-invitee-email", "error", booking,
+          "invitee email " + pyRepr(booking.invitee_email) +
+          " does not parse as an email address");
+    } else if (DISPOSABLE_DOMAINS.indexOf(
+        emailDomain(booking.invitee_email)) >= 0) {
+      add("disposable-invitee-email", "warning", booking,
+          "invitee email " + booking.invitee_email +
+          " is on a disposable domain; reminders and " +
+          "follow-up will bounce into the void");
+    }
+  }
+  if (present.has("host") && active && !booking.host)
+    add("missing-host", "warning", booking,
+        "active booking has no host");
+  if (present.has("canceled") && booking.canceled_raw &&
+      booking.canceled === null) {
+    add("invalid-canceled-flag", "error", booking,
+        "canceled value " + pyRepr(booking.canceled_raw) +
+        " is not true or false");
+  }
+  if (present.has("status") && booking.status_raw &&
+      !booking.status) {
+    add("invalid-status", "warning", booking,
+        "status " + pyRepr(booking.status_raw) +
+        " is not a status this audit knows");
+  }
+  if (booking.canceled !== null && booking.status) {
+    if (booking.canceled && booking.status === "active") {
+      add("status-contradiction", "error", booking,
+          "canceled flag is true but the status says " +
+          "active; one report will count a meeting " +
+          "that is not happening");
+    } else if (!booking.canceled &&
+               booking.status === "canceled") {
+      add("status-contradiction", "error", booking,
+          "status says canceled but the canceled " +
+          "flag is false");
+    }
+  }
+  var effEnd = effectiveEnd(booking);
+  if (booking.status === "active" && start !== null &&
+      (effEnd || start).micro < asOf.micro) {
+    add("past-event-still-active", "warning", booking,
+        "event ended " + fmtDateTime(effEnd || start) +
+        " but the status still says active; it was " +
+        "never completed, canceled, or marked no-show");
+  }
+  DATE_FIELDS.forEach(function (name) {
+    var raw = booking.date_raw[name] || "";
+    if (raw && !Object.prototype.hasOwnProperty.call(
+        booking.dates, name)) {
+      add("invalid-timestamp", "error", booking,
+          FIELD_LABELS[name] + " " + pyRepr(raw) +
+          " does not parse as a date");
+    }
+  });
+  if (present.has("start") && start === null &&
+      !booking.date_raw.start) {
+    add("missing-start-time", "error", booking,
+        "booking has no start time");
+  }
+  if (present.has("end") && active && end === null &&
+      !booking.date_raw.end && start !== null) {
+    add("missing-end-time", "warning", booking,
+        "active booking has no end time; overlap " +
+        "checks assume 30 minutes");
+  }
+  if (start !== null && end !== null) {
+    if (end.micro < start.micro) {
+      add("end-before-start", "error", booking,
+          "end time " + fmtDateTime(end) +
+          " is before the start time " + fmtDateTime(start));
+    } else if (end.micro === start.micro) {
+      add("zero-duration", "warning", booking,
+          "end time equals the start time; a zero " +
+          "minute meeting");
+    } else if (diffSeconds(end, start) > 4 * 3600) {
+      add("long-duration", "warning", booking,
+          "booking runs " +
+          formatFixedPy(diffSeconds(end, start) / 3600.0, 1) +
+          " hours; check the end time is not a data " +
+          "entry slip");
+    }
+  }
+  if (created !== null && start !== null &&
+      created.micro > start.micro) {
+    add("created-after-start", "error", booking,
+        "booking was created " + fmtDateTime(created) +
+        ", after the event start " + fmtDateTime(start));
+  }
+  if (!active || start === null) return;
+  var workStart = opts.work_start;
+  var workEnd = opts.work_end;
+  var endDt = end || effEnd;
+  var endClockMicro = endDt.micro -
+    BigInt(endDt.days) * 86400000000n;
+  var startClockMicro = start.micro -
+    BigInt(start.days) * 86400000000n;
+  var crossesMidnight = end !== null && end.days > start.days;
+  if (startClockMicro < BigInt(workStart) * 60000000n ||
+      startClockMicro >= BigInt(workEnd) * 60000000n ||
+      crossesMidnight ||
+      endClockMicro > BigInt(workEnd) * 60000000n) {
+    add("outside-working-hours", "warning", booking,
+        "booking runs " + fmtTime(start) + " to " +
+        fmtTime(endDt) + ", outside working hours " +
+        pad2(Math.floor(workStart / 60)) + ":" +
+        pad2(workStart % 60) + " to " +
+        pad2(Math.floor(workEnd / 60)) + ":" +
+        pad2(workEnd % 60));
+  }
+  if (weekdayOf(start) >= 5) {
+    add("weekend-booking", "warning", booking,
+        "booking starts on a " + WEEKDAYS[weekdayOf(start)]);
+  }
+  if (present.has("timezone")) {
+    if (!booking.timezone_raw) {
+      add("missing-invitee-timezone", "warning", booking,
+          "invitee has no time zone recorded, so " +
+          "nobody can tell what local time they " +
+          "booked for");
+    } else {
+      var offset = parseTimezoneOffset(booking.timezone_raw);
+      if (offset === null) {
+        add("unknown-invitee-timezone", "warning", booking,
+            "invitee time zone " +
+            pyRepr(booking.timezone_raw) +
+            " is not a name or offset this audit can read");
+      } else {
+        var local = addHours(start, offset - opts.host_utc_offset);
+        var reasons = [];
+        if (local.h < 7 || local.h >= 22) {
+          reasons.push("starts at " + fmtTime(local) +
+                       " invitee local time");
+        }
+        if (Math.abs(offset - opts.host_utc_offset) >= 9) {
+          reasons.push("invitee is " + formatOffset(offset) +
+            ", " + formatFixedPy(
+              Math.abs(offset - opts.host_utc_offset), 1) +
+            " hours from the host clock");
+        }
+        if (reasons.length) {
+          add("invitee-timezone-risk", "warning", booking,
+              "no-show risk: " + reasons.join(" and ") +
+              " (time zone " + pyRepr(booking.timezone_raw) +
+              "; named zones use approximate " +
+              "standard offsets)");
+        }
+      }
+    }
+  }
+  if (present.has("answers") || present.has("questions_answers")) {
+    var missing = booking.answers.filter(function (a) {
+      return !a;
+    }).length;
+    if (booking.answers.length && missing) {
+      add("missing-intake-answers", "warning", booking,
+          missing + " of " + booking.answers.length +
+          " intake answer(s) are blank; " +
+          "the host has to ask cold");
+    }
+  }
+  if (created !== null && created.micro <= start.micro) {
+    var leadHours = diffSeconds(start, created) / 3600.0;
+    if (leadHours < opts.min_lead_hours) {
+      add("short-lead-time", "warning", booking,
+          "booked only " + formatFixedPy(leadHours, 1) +
+          " hours before the start; " +
+          "the host may not see it in time");
+    } else if (leadHours > opts.max_lead_days * 24) {
+      add("long-lead-time", "warning", booking,
+          "booked " + formatFixedPy(leadHours / 24.0, 0) +
+          " days before the start; " +
+          "far-out bookings are the ones people " +
+          "forget");
+    }
+  }
+}
+function hostKey(booking, present) {
+  if (present.has("host"))
+    return normalizeName(booking.host) || "(no host)";
+  return "(all hosts)";
+}
+function auditOverlaps(bookings, present, opts, add) {
+  var byHost = new Map();
+  bookings.forEach(function (booking) {
+    var start = bookingStart(booking);
+    var end = bookingEnd(booking);
+    if (isActive(booking) && start !== null &&
+        (end === null || end.micro > start.micro)) {
+      var key = hostKey(booking, present);
+      if (!byHost.has(key)) byHost.set(key, []);
+      byHost.get(key).push(booking);
+    }
+  });
+  var bufferMinutes = opts.buffer_minutes;
+  byHost.forEach(function (group, host) {
+    group.sort(function (a, b) {
+      var sa = bookingStart(a).micro, sb = bookingStart(b).micro;
+      if (sa !== sb) return sa < sb ? -1 : 1;
+      return a.row - b.row;
+    });
+    group.forEach(function (booking, index) {
+      var start = bookingStart(booking);
+      var eff = effectiveEnd(booking);
+      for (var i = 0; i < index; i++) {
+        var earlier = group[i];
+        var earlierEff = effectiveEnd(earlier);
+        if (start.micro < earlierEff.micro &&
+            bookingStart(earlier).micro < eff.micro) {
+          add("double-booking", "error", booking,
+              "overlaps booking " + bookingLabel(earlier) +
+              " (" + fmtDateTime(bookingStart(earlier)) +
+              " to " + fmtTime(earlierEff) +
+              ") on the same host calendar (" +
+              (booking.host || host) + ")");
+          break;
+        }
+      }
+    });
+    if (bufferMinutes <= 0n) return;
+    var bufferNumber = bufferMinutes > 1000000000000000n
+      ? Infinity : Number(bufferMinutes);
+    for (var i = 1; i < group.length; i++) {
+      var previous = group[i - 1];
+      var booking = group[i];
+      var gap = diffSeconds(bookingStart(booking),
+                            effectiveEnd(previous)) / 60.0;
+      if (gap >= 0 && gap < bufferNumber) {
+        add("no-buffer", "warning", booking,
+            "starts " + formatFixedPy(gap, 0) +
+            " minutes after booking " +
+            bookingLabel(previous) +
+            " ends; the buffer is " + bufferMinutes.toString() +
+            " minutes, so one overrun eats this meeting");
+      }
+    }
+  });
+}
+function auditDuplicates(bookings, add) {
+  var seen = new Map();
+  bookings.forEach(function (booking) {
+    var start = bookingStart(booking);
+    if (!isActive(booking) || start === null) return;
+    var email = normalizeName(booking.invitee_email);
+    if (!email) return;
+    var key = email + "\u0000" +
+      normalizeName(booking.event_type) + "\u0000" + start.days;
+    if (seen.has(key)) {
+      add("duplicate-same-day", "warning", booking,
+          "same invitee already has a " +
+          pyRepr(booking.event_type || "(no event type)") +
+          " booking that day (booking " +
+          bookingLabel(seen.get(key)) +
+          "); one of them is probably a duplicate");
+    } else {
+      seen.set(key, booking);
+    }
+  });
+}
+function isCompleted(booking, asOf) {
+  if (isCanceled(booking)) return false;
+  if (booking.status === "completed" ||
+      booking.status === "no-show") return true;
+  if (booking.status === "active") return false;
+  var start = bookingStart(booking);
+  return start !== null && start.micro < asOf.micro;
+}
+function auditCancellations(bookings, asOf, add) {
+  var byEmail = new Map();
+  bookings.forEach(function (booking) {
+    var email = normalizeName(booking.invitee_email);
+    if (email && validEmail(email)) {
+      if (!byEmail.has(email)) byEmail.set(email, []);
+      byEmail.get(email).push(booking);
+    }
+  });
+  var minMicro = BigInt(daysFromCivil(1, 1, 1)) * 86400000000n;
+  byEmail.forEach(function (group, email) {
+    var canceled = group.filter(isCanceled);
+    if (!canceled.length) return;
+    var active = group.filter(isActive);
+    var completed = group.filter(function (b) {
+      return isCompleted(b, asOf);
+    });
+    canceled.sort(function (a, b) {
+      var sa = bookingStart(a), sb = bookingStart(b);
+      var ma = sa === null ? minMicro : sa.micro;
+      var mb = sb === null ? minMicro : sb.micro;
+      if (ma !== mb) return ma < mb ? -1 : 1;
+      return a.row - b.row;
+    });
+    var lastCanceled = canceled[canceled.length - 1];
+    var lastStart = bookingStart(lastCanceled);
+    var rebooked = active.some(function (b) {
+      var s = bookingStart(b);
+      return s !== null && lastStart !== null &&
+        s.micro > lastStart.micro;
+    });
+    var upcoming = active.some(function (b) {
+      var s = bookingStart(b);
+      return s !== null && s.micro >= asOf.micro;
+    });
+    if (canceled.length >= 3) {
+      add("reschedule-loop", "warning", canceled[2],
+          "invitee " + email + " has canceled " +
+          canceled.length + " times" +
+          (rebooked ? "" : " and never rebooked") +
+          "; chasing a slot is not working, send a " +
+          "shorter option or ask what changed");
+    } else if (canceled.length === 2 && !completed.length &&
+               !upcoming) {
+      add("repeat-cancellations", "warning", canceled[1],
+          "invitee " + email + " canceled twice with no " +
+          "completed meeting and nothing rebooked");
+    } else if (!rebooked && !upcoming) {
+      add("canceled-never-rebooked", "warning", lastCanceled,
+          "invitee " + email + " canceled and has no later " +
+          "active booking; the lead went quiet");
+    }
+  });
+}
+function auditCancellationRates(bookings, add) {
+  var byType = new Map();
+  bookings.forEach(function (booking) {
+    if (booking.event_type) {
+      if (!byType.has(booking.event_type))
+        byType.set(booking.event_type, []);
+      byType.get(booking.event_type).push(booking);
+    }
+  });
+  byType.forEach(function (group, eventType) {
+    if (group.length < 5) return;
+    var canceled = group.filter(isCanceled);
+    var rate = canceled.length / group.length;
+    if (canceled.length && rate >= 0.4) {
+      add("high-cancellation-rate", "warning", canceled[0],
+          "event type " + pyRepr(eventType) + " cancels " +
+          formatFixedPy(rate * 100, 0) + "% of the time (" +
+          canceled.length + " of " + group.length +
+          " bookings); the offer, the length, or the " +
+          "reminder flow needs work");
+    }
+  });
+}
+function riskLevel(score) {
+  if (score >= 20) return "HIGH";
+  if (score >= 6) return "MEDIUM";
+  return "LOW";
+}
+function median(values) {
+  if (!values.length) return null;
+  var ordered = values.slice().sort(function (a, b) { return a - b; });
+  var middle = Math.floor(ordered.length / 2);
+  if (ordered.length % 2) return ordered[middle];
+  return (ordered[middle - 1] + ordered[middle]) / 2;
+}
+function round1(value) {
+  return PyFloat(parseFloat(formatFixedPy(value, 1)));
+}
+function rawNum(value) {
+  return value !== null && typeof value === "object"
+    ? value.__pyFloat : value;
+}
+function summarize(bookings, findings, present, asOf) {
+  var errors = findings.filter(function (f) {
+    return f.severity === "error";
+  }).length;
+  var warnings = findings.filter(function (f) {
+    return f.severity === "warning";
+  }).length;
+  var total = bookings.length;
+  var health = total === 0 ? 100 : Math.max(
+    0, 100 - Math.floor((100 * errors + 20 * warnings) / total));
+  var canceled = bookings.filter(isCanceled);
+  var active = bookings.filter(isActive);
+  var completed = bookings.filter(function (b) {
+    return isCompleted(b, asOf);
+  });
+  var upcoming = active.filter(function (b) {
+    var s = bookingStart(b);
+    return s !== null && s.micro >= asOf.micro;
+  });
+  var noShows = bookings.filter(function (b) {
+    return b.status === "no-show";
+  });
+  function rateRows(keyOf, order) {
+    var groups = new Map();
+    bookings.forEach(function (booking) {
+      var key = keyOf(booking);
+      if (key !== null) {
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(booking);
+      }
+    });
+    var keys = order !== undefined ? order
+      : Array.from(groups.keys()).sort(function (a, b) {
+          if (groups.get(a).length !== groups.get(b).length)
+            return groups.get(b).length - groups.get(a).length;
+          return cmpPyStr(a, b);
+        });
+    var rows = [];
+    keys.forEach(function (key) {
+      if (!groups.has(key)) return;
+      var group = groups.get(key);
+      var groupCanceled = group.filter(isCanceled).length;
+      rows.push({
+        name: key,
+        bookings: group.length,
+        canceled: groupCanceled,
+        cancellation_rate: round1(
+          100.0 * groupCanceled / group.length)
+      });
+    });
+    return rows;
+  }
+  var byEventType = rateRows(function (b) {
+    return b.event_type || "(no event type)";
+  });
+  var byWeekday = rateRows(function (b) {
+    var s = bookingStart(b);
+    return s !== null ? WEEKDAYS[weekdayOf(s)] : null;
+  }, WEEKDAYS);
+  var durations = [];
+  var leads = [];
+  bookings.forEach(function (b) {
+    var s = bookingStart(b), e = bookingEnd(b);
+    if (s !== null && e !== null && e.micro > s.micro)
+      durations.push(diffSeconds(e, s) / 60.0);
+    var created = Object.prototype.hasOwnProperty.call(
+      b.dates, "created") ? b.dates.created : null;
+    if (s !== null && created !== null &&
+        created.micro <= s.micro)
+      leads.push(diffSeconds(s, created) / 3600.0);
+  });
+  var invitees = new Set();
+  var perInvitee = new Map();
+  bookings.forEach(function (b) {
+    if (b.invitee_email) {
+      var key = normalizeName(b.invitee_email);
+      invitees.add(key);
+      perInvitee.set(key, (perInvitee.get(key) || 0) + 1);
+    }
+  });
+  var repeatInvitees = 0;
+  perInvitee.forEach(function (count) {
+    if (count > 1) repeatInvitees++;
+  });
+  var perBooking = new Map();
+  findings.forEach(function (finding) {
+    if (!perBooking.has(finding.row))
+      perBooking.set(finding.row, { errors: 0, warnings: 0 });
+    var entry = perBooking.get(finding.row);
+    if (finding.severity === "error") entry.errors++;
+    else entry.warnings++;
+  });
+  function countsFor(row) {
+    return perBooking.get(row) || { errors: 0, warnings: 0 };
+  }
+  var bookingRows = bookings.map(function (booking) {
+    var counts = countsFor(booking.row);
+    var score = 10 * counts.errors + 3 * counts.warnings;
+    var start = bookingStart(booking);
+    return {
+      booking_id: booking.booking_id,
+      event_type: booking.event_type,
+      invitee: bookingInvitee(booking),
+      host: booking.host,
+      start: start !== null ? fmtDateTime(start) : "",
+      canceled: isCanceled(booking),
+      errors: counts.errors,
+      warnings: counts.warnings,
+      score: score,
+      risk: riskLevel(score),
+      row: booking.row
+    };
+  });
+  bookingRows.sort(function (a, b) {
+    if (a.score !== b.score) return b.score - a.score;
+    return a.row - b.row;
+  });
+  var hostRows = new Map();
+  bookings.forEach(function (booking) {
+    var host = booking.host || "(no host)";
+    if (!hostRows.has(host)) {
+      hostRows.set(host, { host: host, bookings: 0, active: 0,
+                           canceled: 0, errors: 0, warnings: 0 });
+    }
+    var entry = hostRows.get(host);
+    entry.bookings++;
+    if (isCanceled(booking)) entry.canceled++;
+    else entry.active++;
+    var counts = countsFor(booking.row);
+    entry.errors += counts.errors;
+    entry.warnings += counts.warnings;
+  });
+  var hosts = Array.from(hostRows.values()).sort(function (a, b) {
+    if (a.bookings !== b.bookings) return b.bookings - a.bookings;
+    return cmpPyStr(a.host, b.host);
+  });
+  var findingsByCode = new Map();
+  findings.forEach(function (f) {
+    findingsByCode.set(f.code,
+      (findingsByCode.get(f.code) || 0) + 1);
+  });
+  var summary = new Map();
+  summary.set("bookings", total);
+  summary.set("active", active.length);
+  summary.set("canceled", canceled.length);
+  summary.set("completed", completed.length);
+  summary.set("upcoming", upcoming.length);
+  summary.set("no_shows", noShows.length);
+  summary.set("cancellation_rate", total
+    ? round1(100.0 * canceled.length / total) : null);
+  summary.set("errors", errors);
+  summary.set("warnings", warnings);
+  summary.set("health", health);
+  summary.set("unique_invitees", invitees.size);
+  summary.set("repeat_invitees", repeatInvitees);
+  summary.set("double_bookings", findings.filter(function (f) {
+    return f.code === "double-booking";
+  }).length);
+  summary.set("no_buffer", findings.filter(function (f) {
+    return f.code === "no-buffer";
+  }).length);
+  var medianDuration = median(durations);
+  summary.set("median_duration_minutes",
+    medianDuration === null ? null : PyFloat(medianDuration));
+  summary.set("median_lead_hours",
+    leads.length ? round1(median(leads)) : null);
+  summary.set("by_event_type", byEventType);
+  summary.set("by_weekday", byWeekday);
+  summary.set("hosts", hosts);
+  summary.set("findings_by_code", findingsByCode);
+  return { summary: summary, bookingRows: bookingRows };
+}
+function renderText(result, findings, opts, asOf, present) {
+  var summary = result.summary;
+  var lines = [];
+  lines.push("calendly-booking-doctor " + VERSION);
+  lines.push("Bookings: " + summary.get("bookings") +
+    "  Active: " + summary.get("active") +
+    "  Canceled: " + summary.get("canceled") +
+    "  Completed: " + summary.get("completed") +
+    "  Upcoming: " + summary.get("upcoming"));
+  lines.push("Audit date: " + fmtDateTime(asOf) +
+    "  Buffer: " + opts.buffer_minutes.toString() + " minutes" +
+    "  Working hours: " +
+    pad2(Math.floor(opts.work_start / 60)) + ":" +
+    pad2(opts.work_start % 60) + " to " +
+    pad2(Math.floor(opts.work_end / 60)) + ":" +
+    pad2(opts.work_end % 60) +
+    "  Host clock: " + formatOffset(opts.host_utc_offset));
+  if (!present.has("host")) {
+    lines.push("Note: no host column, so overlap and " +
+               "buffer checks treat every booking as " +
+               "one host calendar.");
+  }
+  lines.push("Health score: " + summary.get("health") + "/100");
+  lines.push("Errors: " + summary.get("errors") +
+             "  Warnings: " + summary.get("warnings"));
+  if (summary.get("cancellation_rate") !== null) {
+    lines.push("Cancellation rate: " +
+      formatFixedPy(rawNum(summary.get("cancellation_rate")), 1) +
+      "% (" + summary.get("canceled") + " of " +
+      summary.get("bookings") + ")");
+  }
+  lines.push("Unique invitees: " +
+    summary.get("unique_invitees") +
+    "  Repeat invitees: " + summary.get("repeat_invitees") +
+    "  Double bookings: " + summary.get("double_bookings") +
+    "  No buffer: " + summary.get("no_buffer"));
+  if (summary.get("median_duration_minutes") !== null) {
+    lines.push("Median duration: " +
+      pyG(rawNum(summary.get("median_duration_minutes"))) +
+      " minutes");
+  }
+  if (summary.get("median_lead_hours") !== null) {
+    lines.push("Median booking lead time: " +
+      pyG(rawNum(summary.get("median_lead_hours"))) + " hours");
+  }
+  function rateSection(title, label, rows) {
+    if (!rows.length) return;
+    lines.push("");
+    lines.push(title);
+    lines.push(padRightCp(label, 28) + " " +
+               padLeftCp("bookings", 9) + " " +
+               padLeftCp("canceled", 9) + " " +
+               padLeftCp("rate", 8));
+    rows.forEach(function (entry) {
+      lines.push(padRightCp(cpSlice(entry.name, 28), 28) + " " +
+        padLeftCp(String(entry.bookings), 9) + " " +
+        padLeftCp(String(entry.canceled), 9) + " " +
+        padLeftCp(formatFixedPy(
+          rawNum(entry.cancellation_rate), 1), 7) + "%");
+    });
+  }
+  rateSection("Cancellation rate by event type:", "event type",
+              summary.get("by_event_type"));
+  rateSection("Cancellation rate by weekday:", "weekday",
+              summary.get("by_weekday"));
+  if (summary.get("hosts").length) {
+    lines.push("");
+    lines.push("Bookings per host:");
+    lines.push(padRightCp("host", 20) + " " +
+               padLeftCp("bookings", 9) + " " +
+               padLeftCp("active", 7) + " " +
+               padLeftCp("canceled", 9) + " " +
+               padLeftCp("errors", 7) + " " +
+               padLeftCp("warnings", 9));
+    summary.get("hosts").forEach(function (entry) {
+      lines.push(padRightCp(cpSlice(entry.host, 20), 20) + " " +
+        padLeftCp(String(entry.bookings), 9) + " " +
+        padLeftCp(String(entry.active), 7) + " " +
+        padLeftCp(String(entry.canceled), 9) + " " +
+        padLeftCp(String(entry.errors), 7) + " " +
+        padLeftCp(String(entry.warnings), 9));
+    });
+  }
+  if (result.bookingRows.length) {
+    lines.push("");
+    lines.push("Per-booking health table (riskiest first):");
+    lines.push(padRightCp("booking", 8) + " " +
+               padRightCp("event type", 20) + " " +
+               padRightCp("invitee", 24) + " " +
+               padRightCp("start", 16) + " " +
+               padLeftCp("errors", 7) + " " +
+               padLeftCp("warnings", 9) + " " +
+               padLeftCp("score", 6) + " risk");
+    result.bookingRows.forEach(function (row) {
+      lines.push(
+        padRightCp(cpSlice(row.booking_id || "row " + row.row, 8),
+                   8) + " " +
+        padRightCp(cpSlice(row.event_type, 20), 20) + " " +
+        padRightCp(cpSlice(row.invitee, 24), 24) + " " +
+        padRightCp(row.start, 16) + " " +
+        padLeftCp(String(row.errors), 7) + " " +
+        padLeftCp(String(row.warnings), 9) + " " +
+        padLeftCp(String(row.score), 6) + " " + row.risk);
+    });
+  }
+  if (findings.length) {
+    lines.push("");
+    lines.push("Findings by code:");
+    var byCode = Array.from(
+      summary.get("findings_by_code").entries())
+      .sort(function (a, b) {
+        if (a[1] !== b[1]) return b[1] - a[1];
+        return cmpPyStr(a[0], b[0]);
+      });
+    byCode.forEach(function (pair) {
+      lines.push("  " + padRightCp(pair[0], 34) + " " + pair[1]);
+    });
+    lines.push("");
+    lines.push("Findings:");
+    var grouped = new Map();
+    findings.forEach(function (finding) {
+      var key = finding.severity + "\u0000" + finding.code;
+      if (!grouped.has(key))
+        grouped.set(key, { severity: finding.severity,
+                           code: finding.code, group: [] });
+      grouped.get(key).group.push(finding);
+    });
+    var groups = Array.from(grouped.values()).sort(function (a, b) {
+      var rankA = a.severity !== "error" ? 1 : 0;
+      var rankB = b.severity !== "error" ? 1 : 0;
+      if (rankA !== rankB) return rankA - rankB;
+      return cmpPyStr(a.code, b.code);
+    });
+    groups.forEach(function (entry) {
+      lines.push(entry.severity.toUpperCase() + " " + entry.code +
+                 " (" + entry.group.length + "):");
+      var shown = opts.verbose ? entry.group
+        : entry.group.slice(0, opts.max_examples);
+      shown.forEach(function (finding) {
+        var label = finding.booking_id || "row " + finding.row;
+        var invitee = finding.invitee
+          ? " " + pyRepr(finding.invitee) : "";
+        lines.push("  booking " + label + invitee + ": " +
+                   finding.message);
+      });
+      if (entry.group.length > shown.length) {
+        lines.push("  ... and " +
+                   (entry.group.length - shown.length) +
+                   " more (use --verbose)");
+      }
+    });
+  } else {
+    lines.push("");
+    lines.push("No findings. The export is clean.");
+  }
+  return lines.join("\n") + "\n";
+}
+function renderJson(result, findings, asOf) {
+  var payload = new Map();
+  payload.set("tool", "calendly-booking-doctor");
+  payload.set("version", VERSION);
+  payload.set("as_of", String(asOf.y) + "-" + pad2(asOf.mo) + "-" +
+              pad2(asOf.d) + " " + pad2(asOf.h) + ":" +
+              pad2(asOf.mi) + ":" + pad2(asOf.s));
+  payload.set("summary", result.summary);
+  payload.set("bookings", result.bookingRows);
+  payload.set("findings", findings.map(function (f) {
+    return { code: f.code, severity: f.severity,
+             booking_id: f.booking_id, invitee: f.invitee,
+             message: f.message, row: f.row };
+  }));
+  return pyJson(payload, 0) + "\n";
+}
+function csvField(value) {
+  var s = String(value);
+  if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function renderCsv(findings) {
+  var lines = [["severity", "code", "booking_id", "invitee",
+                "row", "message"].join(",")];
+  findings.forEach(function (f) {
+    lines.push([f.severity, f.code, f.booking_id, f.invitee,
+                f.row, f.message].map(csvField).join(","));
+  });
+  return lines.join("\r\n") + "\r\n";
+}
+function pickOption(options, names) {
+  for (var i = 0; i < names.length; i++) {
+    if (options[names[i]] !== undefined) return options[names[i]];
+  }
+  return undefined;
+}
+var INT_WS_CLASS = "\\t\\n\\v\\f\\r \\x85\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+var INT_STRIP_RE = new RegExp(
+  "^[" + INT_WS_CLASS + "]+|[" + INT_WS_CLASS + "]+$", "g");
+function parsePyInt(value) {
+  var t = String(value).replace(INT_STRIP_RE, "");
+  var folded = foldDigits(t);
+  if (!/^[+-]?\d(?:_?\d)*$/.test(folded)) return null;
+  if (folded.replace(/[^0-9]/g, "").length > 4300) return null;
+  return BigInt(folded.replace(/_/g, ""));
+}
+function intOption(value, flag, defaultValue) {
+  if (value === undefined || value === null || value === "")
+    return BigInt(defaultValue);
+  if (typeof value === "number" && Number.isInteger(value))
+    return BigInt(value);
+  var n = parsePyInt(value);
+  if (n === null) {
+    throw new Error("argument " + flag + ": invalid int value: " +
+                    pyRepr(String(value)));
+  }
+  return n;
+}
+function floatOption(value, flag, defaultValue) {
+  if (value === undefined || value === null || value === "")
+    return defaultValue;
+  if (typeof value === "number") return value;
+  var n = pyFloat(String(value));
+  if (n === null) {
+    throw new Error("argument " + flag + ": invalid float value: " +
+                    pyRepr(String(value)));
+  }
+  return n;
+}
+function clockOption(value, flag, defaultMinutes) {
+  if (value === undefined || value === null || value === "")
+    return defaultMinutes;
+  var text = String(value);
+  var m = /^(\p{Nd}{1,2}):(\p{Nd}{2})$/u.exec(pyStrip(text));
+  var hour = m ? parseInt(foldDigits(m[1]), 10) : 99;
+  var minute = m ? parseInt(foldDigits(m[2]), 10) : 99;
+  if (!m || hour > 23 || minute > 59) {
+    throw new Error("argument " + flag + ": invalid time: " +
+                    pyRepr(text) + " (use HH:MM)");
+  }
+  return hour * 60 + minute;
+}
+function buildRun(inputText, options) {
+  var format = options.format || "text";
+  if (["text", "json", "csv"].indexOf(format) < 0) {
+    throw new Error("argument --format: invalid choice: " +
+      pyRepr(String(format)) +
+      " (choose from 'text', 'json', 'csv')");
+  }
+  if (options.json) format = "json";
+  var failOn = pickOption(options, ["failOn", "fail_on"]);
+  if (failOn !== undefined && failOn !== null && failOn !== "" &&
+      ["error", "warning", "never"].indexOf(failOn) < 0) {
+    throw new Error("argument --fail-on: invalid choice: " +
+      pyRepr(String(failOn)) +
+      " (choose from 'error', 'warning', 'never')");
+  }
+  var bufferMinutes = intOption(
+    pickOption(options, ["bufferMinutes", "buffer_minutes"]),
+    "--buffer-minutes", 10);
+  var workStart = clockOption(
+    pickOption(options, ["workStart", "work_start"]),
+    "--work-start", 9 * 60);
+  var workEnd = clockOption(
+    pickOption(options, ["workEnd", "work_end"]),
+    "--work-end", 17 * 60);
+  var hostOffset = floatOption(
+    pickOption(options, ["hostUtcOffset", "host_utc_offset"]),
+    "--host-utc-offset", 0.0);
+  var minLead = floatOption(
+    pickOption(options, ["minLeadHours", "min_lead_hours"]),
+    "--min-lead-hours", 1.0);
+  var maxLead = floatOption(
+    pickOption(options, ["maxLeadDays", "max_lead_days"]),
+    "--max-lead-days", 90.0);
+  var asOfRaw = pickOption(options, ["asOf", "as_of"]);
+  var asOf;
+  if (asOfRaw === undefined || asOfRaw === null || asOfRaw === "") {
+    var now = new Date();
+    asOf = makeDateTime(now.getFullYear(), now.getMonth() + 1,
+                        now.getDate(), now.getHours(),
+                        now.getMinutes(), now.getSeconds());
+  } else {
+    asOf = parseTimestamp(String(asOfRaw));
+    if (asOf === null) {
+      throw new Error("argument --as-of: invalid --as-of date: " +
+                      pyRepr(String(asOfRaw)) +
+                      " (use YYYY-MM-DD)");
+    }
+  }
+  var maxExamplesBig = intOption(
+    pickOption(options, ["maxExamples", "max_examples"]),
+    "--max-examples", 5);
+  var maxExamples = maxExamplesBig < 0n ? 0
+    : (maxExamplesBig > 1000000n ? 1000000 : Number(maxExamplesBig));
+  if (workStart >= workEnd)
+    throw new Error("--work-start must be before --work-end");
+  if (bufferMinutes < 0n)
+    throw new Error("--buffer-minutes cannot be negative");
+  if (minLead < 0 || maxLead < 0)
+    throw new Error("lead time limits cannot be negative");
+  var opts = {
+    buffer_minutes: bufferMinutes,
+    work_start: workStart,
+    work_end: workEnd,
+    host_utc_offset: hostOffset,
+    min_lead_hours: minLead,
+    max_lead_days: maxLead,
+    verbose: !!options.verbose,
+    max_examples: maxExamples
+  };
+  var parsed = parseCsvText(
+    inputText === undefined || inputText === null ? ""
+                                                  : String(inputText));
+  var findings = parsed.findings.concat(
+    audit(parsed.bookings, parsed.present, asOf, opts));
+  findings.sort(compareFindings);
+  var result = summarize(parsed.bookings, findings,
+                         parsed.present, asOf);
+  return { format: format, findings: findings, result: result,
+           opts: opts, asOf: asOf, present: parsed.present };
+}
+// window.runTool(inputText, options): inputText is the
+// Calendly invitee CSV. Options mirror the CLI flags: format
+// ("text", "json" or "csv"), json, check, strict, failOn,
+// bufferMinutes, workStart, workEnd, hostUtcOffset,
+// minLeadHours, maxLeadDays, asOf, verbose and maxExamples.
+// Snake case spellings of the option names are accepted too.
+// check, strict and failOn only set the CLI exit code, so they
+// never change the printed report. Fatal errors return a
+// string starting with "ERROR: ".
+window.runTool = function (inputText, options) {
+  options = options || {};
+  try {
+    var run = buildRun(inputText, options);
+    if (run.format === "json")
+      return renderJson(run.result, run.findings, run.asOf);
+    if (run.format === "csv") return renderCsv(run.findings);
+    return renderText(run.result, run.findings, run.opts,
+                      run.asOf, run.present);
+  } catch (e) {
+    return "ERROR: " + e.message + "\n";
+  }
+};
+
+</script>
+<script>
+var SAMPLE = "Event ID,Event Type,Start Time,End Time,Invitee Name,Invitee Email,Invitee Time Zone,Canceled,Status,Host,Created,Question 1,Answer 1,Question 2,Answer 2\n101,Discovery Call,2026-12-22 10:00,2026-12-22 10:30,Maya Chen,maya@acme.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n102,Product Demo,2026-12-22 10:15,2026-12-22 10:45,Omar Ali,omar@beta.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n103,Product Demo,2026-12-22 10:50,2026-12-22 11:20,Priya Nair,priya@gamma.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n104,Discovery Call,2026-12-23 11:00,2026-12-23 10:30,Jon Bell,jon@delta.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n105,Discovery Call,,2026-12-23 12:30,Lena Park,lena@epsilon.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n106,Discovery Call,next Friday,2026-12-23 14:30,Sam Ortiz,sam@zeta.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n107,Discovery Call,2026-12-24 10:00,2026-12-24 10:30,Iris Vidal,not-an-email,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n108,Discovery Call,2026-12-24 12:00,2026-12-24 12:30,Ken Ito,,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n109,Discovery Call,2026-12-25 10:00,2026-12-25 10:30,Test,test@mailinator.com,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,,When do you want to start?,\n110,Discovery Call,2026-12-26 18:00,2026-12-26 18:30,Ava Lind,ava@iota.example,Europe/Berlin,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n111,Product Demo,2026-12-28 09:00,2026-12-28 09:45,Kai Moss,kai@kappa.example,America/Los_Angeles,false,Confirmed,Ana Ruiz,2026-12-18 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n112,Product Demo,2026-12-28 11:00,2026-12-28 11:45,Uma Rao,uma@lambda.example,Mars/Olympus,false,Confirmed,Ana Ruiz,2026-12-18 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n113,Product Demo,2026-12-28 13:00,2026-12-28 13:45,Nia Cole,nia@mu.example,,false,Confirmed,Ana Ruiz,2026-12-18 09:00,What is your goal?,Grow pipeline,When do you want to start?,\n114,Product Demo,2026-12-29 10:00,2026-12-29 10:45,Leo Ford,leo@nu.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-29 11:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n115,Product Demo,2026-12-29 12:00,2026-12-29 12:45,Rita Hay,rita@xi.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-29 11:30,What is your goal?,Grow pipeline,When do you want to start?,Next month\n116,Product Demo,2026-12-30 10:00,2026-12-30 10:45,Owen Day,owen@omicron.example,Europe/London,false,Confirmed,Ana Ruiz,2026-08-01 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n117,Discovery Call,2026-12-30 12:00,2026-12-30 12:30,Pam Reed,pam@pi.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n118,Discovery Call,2026-12-30 14:00,2026-12-30 14:30,Pam Reed,pam@pi.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 10:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n119,Discovery Call,2026-12-24 15:00,2026-12-24 15:30,Nora Fox,nora@fox.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n120,Intro Call,2026-12-22 13:00,2026-12-22 13:15,Leo Loop,leo.loop@rho.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n121,Intro Call,2026-12-23 13:00,2026-12-23 13:15,Leo Loop,leo.loop@rho.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n122,Intro Call,2026-12-24 13:00,2026-12-24 13:15,Leo Loop,leo.loop@rho.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n123,Discovery Call,2026-12-28 15:00,2026-12-28 15:30,Rita Repeat,rita.repeat@sigma.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-18 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n124,Discovery Call,2026-12-29 15:00,2026-12-29 15:30,Rita Repeat,rita.repeat@sigma.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-18 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n125,Discovery Call,2026-12-31 10:00,2026-12-31 10:30,Uma Rao,uma@lambda.example,Europe/London,true,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n126,Discovery Call,2026-12-31 12:00,2026-12-31 12:30,Vic Hale,vic@tau.example,Europe/London,false,Canceled,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n127,Discovery Call,2026-12-18 10:00,2026-12-18 10:30,Wyn Ash,wyn@upsilon.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-11 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n128,Product Demo,2027-01-04 10:00,,Uma Rao,uma@lambda.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n129,Product Demo,2027-01-04 13:00,2027-01-04 18:00,Xiu Lan,xiu@phi.example,Europe/London,false,Confirmed,Tom Reed,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n130,Discovery Call,2027-01-05 10:00,2027-01-05 10:00,Yan Bo,yan@chi.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n131,,2027-01-05 12:00,2027-01-05 12:30,Zoe Kim,zoe@psi.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n101,Discovery Call,2027-01-06 10:00,2027-01-06 10:30,Al Poe,al@omega.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n133,Discovery Call,2027-01-06 12:00,2027-01-06 12:30,Bea Fox,bea@alpha.example,Europe/London,maybe,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n134,Discovery Call,2027-01-07 10:00,2027-01-07 10:30,Cy Young,cy@beta2.example,Europe/London,false,Pending-ish,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n136,Intro Call,2027-01-07 12:00,2027-01-07 12:15,Dee Ray,dee@gamma2.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n137,Intro Call,2027-01-08 10:00,2027-01-08 10:15,Eli May,eli@delta2.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-20 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month\n999,only,three\n";
+var inputEl = document.getElementById("input");
+var outEl = document.getElementById("out");
+var formatEl = document.getElementById("opt-format");
+var asOfEl = document.getElementById("opt-as-of");
+var bufferEl = document.getElementById("opt-buffer");
+var workStartEl = document.getElementById("opt-work-start");
+var workEndEl = document.getElementById("opt-work-end");
+var hostOffsetEl = document.getElementById("opt-host-offset");
+var minLeadEl = document.getElementById("opt-min-lead");
+var maxLeadEl = document.getElementById("opt-max-lead");
+var failOnEl = document.getElementById("opt-fail-on");
+var maxEl = document.getElementById("opt-max");
+var jsonEl = document.getElementById("opt-json");
+var checkEl = document.getElementById("opt-check");
+var strictEl = document.getElementById("opt-strict");
+var verboseEl = document.getElementById("opt-verbose");
+var lastReport = "";
+document.getElementById("file").addEventListener("change", function (ev) {
+  var f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    inputEl.value = String(reader.result || "");
+  };
+  reader.readAsText(f);
+});
+function currentOptions() {
+  return {
+    format: formatEl.value,
+    asOf: asOfEl.value === "" ? undefined : asOfEl.value,
+    bufferMinutes: bufferEl.value,
+    workStart: workStartEl.value,
+    workEnd: workEndEl.value,
+    hostUtcOffset: hostOffsetEl.value,
+    minLeadHours: minLeadEl.value,
+    maxLeadDays: maxLeadEl.value,
+    failOn: failOnEl.value,
+    maxExamples: maxEl.value,
+    json: jsonEl.checked,
+    check: checkEl.checked,
+    strict: strictEl.checked,
+    verbose: verboseEl.checked
+  };
+}
+function runNow() {
+  try {
+    lastReport = window.runTool(inputEl.value, currentOptions());
+    outEl.textContent = lastReport;
+  } catch (e) {
+    lastReport = "ERROR: " + e.message + "\n";
+    outEl.textContent = lastReport;
+  }
+}
+function loadSample() {
+  inputEl.value = SAMPLE;
+  formatEl.value = "text";
+  asOfEl.value = "2026-12-21";
+  bufferEl.value = "10";
+  workStartEl.value = "09:00";
+  workEndEl.value = "17:00";
+  hostOffsetEl.value = "0";
+  minLeadEl.value = "1";
+  maxLeadEl.value = "90";
+  failOnEl.value = "error";
+  maxEl.value = "5";
+  jsonEl.checked = false;
+  checkEl.checked = false;
+  strictEl.checked = false;
+  verboseEl.checked = false;
+}
+function downloadText(text, name) {
+  var blob = new Blob([text], { type: "text/plain" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+document.getElementById("sample").addEventListener("click", function () {
+  loadSample();
+  runNow();
+});
+document.getElementById("run").addEventListener("click", runNow);
+document.getElementById("download").addEventListener("click", function () {
+  var text = lastReport || outEl.textContent;
+  var isJson = jsonEl.checked || formatEl.value === "json";
+  downloadText(text, isJson
+    ? "calendly-booking-report.json"
+    : (formatEl.value === "csv" ? "calendly-booking-report.csv"
+                                : "calendly-booking-report.txt"));
+});
+loadSample();
+runNow();
+</script>
+</body>
+</html>

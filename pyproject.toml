@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "calendly-booking-doctor"
+version = "1.0.0"
+description = "Offline auditor for a Calendly invitee CSV export: double bookings, missing buffers, cancellations that never rebooked, reschedule loops, invitee timezone risk, missing intake answers, disposable emails, outside-hours bookings and cancellation rate by event type and weekday"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+
+[project.scripts]
+calendly-booking-doctor = "calendly_booking_doctor:main_entry"
+
+[tool.setuptools]
+py-modules = ["calendly_booking_doctor"]

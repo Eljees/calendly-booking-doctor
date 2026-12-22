@@ -1,0 +1,9 @@
+Event ID,Event Type,Start Time,End Time,Invitee Name,Invitee Email,Invitee Time Zone,Canceled,Status,Host,Created,Question 1,Answer 1,Question 2,Answer 2
+1,Discovery Call,2026-12-22 10:00,2026-12-22 10:30,Maya Chen,maya@acme.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-15 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+2,Discovery Call,2026-12-23 11:00,2026-12-23 11:30,Omar Ali,omar@beta.example,Europe/Berlin,false,Confirmed,Ana Ruiz,2026-12-16 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+3,Product Demo,2026-12-24 14:00,2026-12-24 14:45,Priya Nair,priya@gamma.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-17 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+4,Product Demo,2026-12-18 10:00,2026-12-18 10:45,Jon Bell,jon@delta.example,Europe/London,false,Completed,Ana Ruiz,2026-12-11 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+5,Discovery Call,2026-12-28 09:30,2026-12-28 10:00,Lena Park,lena@epsilon.example,Europe/Paris,false,Confirmed,Ana Ruiz,2026-12-18 09:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+6,Discovery Call,2026-12-22 15:00,2026-12-22 15:30,Sam Ortiz,sam@zeta.example,Europe/London,true,Canceled,Ana Ruiz,2026-12-15 10:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+7,Discovery Call,2026-12-23 15:00,2026-12-23 15:30,Sam Ortiz,sam@zeta.example,Europe/London,false,Confirmed,Ana Ruiz,2026-12-22 16:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
+8,Onboarding,2026-12-29 13:00,2026-12-29 14:00,Iris Vidal,iris@eta.example,Europe/Berlin,false,Confirmed,Tom Reed,2026-12-18 11:00,What is your goal?,Grow pipeline,When do you want to start?,Next month
